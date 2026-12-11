@@ -1,0 +1,1139 @@
+
+API Changelog
+
+Stay updated with API changes and version history
+
+You can subscribe to the RSS changelog at /changelog/rss.xml if you’d like to stay ahead of breaking changes.
+This changelog is a work in progress. As always, we welcome any feedback in our Discord #dev channel!
+​
+Recent Updates
+​
+Apr 22, 2026
+New Feature
+Upcoming
+Added a public endpoint to inspect the routes whose configured token cost differs from the default 10-token cost.
+The response includes default_cost for context and lists only the endpoints that do not use that default cost.
+Affected endpoints:
+GET /trade-api/v2/account/endpoint_costs
+​
+Apr 23, 2026
+New Feature
+Upcoming
+Write endpoints now allow brief bursts above your per-second budget — when your client is running below its steady rate, the unused capacity accumulates and can be spent in a single pulse. See Rate Limits and Tiers for details.
+​
+Apr 22, 2026
+New Feature
+Deprecation
+Upcoming
+New endpoints:
+POST /trade-api/v2/portfolio/events/orders — create
+DELETE /trade-api/v2/portfolio/events/orders/{order_id} — cancel
+POST /trade-api/v2/portfolio/events/orders/{order_id}/amend — amend
+POST /trade-api/v2/portfolio/events/orders/{order_id}/decrease — decrease
+POST /trade-api/v2/portfolio/events/orders/batched — batch create
+DELETE /trade-api/v2/portfolio/events/orders/batched — batch cancel
+We recommend all clients switch over. The existing /portfolio/orders* endpoints will be marked deprecated no earlier than May 6, 2026.
+​
+Apr 23, 2026
+New Feature
+Upcoming
+Rolling out a new token-cost rate-limit system with separate read and write budgets and a new Paragon tier. All existing tiers get at least as much headroom as before and no client changes are required. See Rate Limits and Tiers for full details.
+In the coming weeks, single-query read endpoints will be priced below the default cost.
+​
+Apr 20, 2026
+New Feature
+Upcoming
+Added get_snapshot action to update_subscription on the orderbook_delta WebSocket channel.
+Sends an orderbook_snapshot response for the requested markets without adding them to the subscription or affecting the existing delta stream.
+{
+  "cmd": "update_subscription",
+  "params": {
+    "sids": [456],
+    "market_tickers": ["MARKET-1", "MARKET-2"],
+    "action": "get_snapshot"
+  }
+}
+Only market_tickers is supported (not market_ticker, market_id, or market_ids).
+Affected channel:
+orderbook_delta
+​
+Apr 16, 2026
+New Feature
+Upcoming
+Added occurrence_datetime to API v2 market responses.
+This field returns the recorded datetime when the underlying event occurred, when that value is available.
+Affected endpoints:
+GET /trade-api/v2/markets
+GET /trade-api/v2/markets/:ticker
+GET /trade-api/v2/events
+GET /trade-api/v2/events/:event_ticker
+​
+Apr 15, 2026
+New Feature
+Deprecation
+Upcoming
+Added new millisecond Unix timestamp fields to non-margin WebSocket messages while keeping the existing seconds and RFC3339 timestamp fields unchanged for now.
++ ticker.ts_ms
++ trade.ts_ms
++ fill.ts_ms
++ orderbook_delta.ts_ms
++ user_order.created_ts_ms
++ user_order.last_updated_ts_ms
++ user_order.expiration_ts_ms
+The older timestamp fields are now deprecated in the AsyncAPI documentation:
+- ticker.ts
+- ticker.time
+- trade.ts
+- fill.ts
+- orderbook_delta.ts
+- user_order.created_time
+- user_order.last_update_time
+- user_order.expiration_time
+These deprecated fields will be removed in a future API version only after a separate pre-announcement that includes the exact removal date.
+Affected WebSocket channels:
+ticker: added ts_ms
+trade: added ts_ms
+fill: added ts_ms
+orderbook_delta: added optional ts_ms
+user_order: added created_ts_ms, last_updated_ts_ms, and expiration_ts_ms
+​
+Apr 10, 2026
+New Feature
+Upcoming
+Added series_ticker filtering to GET /trade-api/v2/historical/markets.
+This filter follows the existing historical markets behavior and is mutually exclusive with the other primary historical filters (tickers, event_ticker, and mve_filter).
+Affected endpoints:
+GET /trade-api/v2/historical/markets
+​
+Mar 30, 2026
+Breaking Change
+Upcoming
+Removed client_order_id from GET /portfolio/fills and GET /portfolio/fills/historical responses.
+Affected endpoints:
+GET /trade-api/v2/portfolio/fills
+GET /trade-api/v2/portfolio/fills/historical
+​
+Mar 30, 2026
+New Feature
+Upcoming
+Added GET /trade-api/v2/markets/orderbooks endpoint.
+Accepts a list of market tickers via tickers query parameter (up to 100)
+Returns one orderbook per requested ticker
+Affected endpoints:
+GET /trade-api/v2/markets/orderbooks
+​
+Mar 25, 2026
+Breaking Change
+Upcoming
+Effective April 2, 2026
+This release removes the last remaining legacy fields:
+Removed yes_total_cost and no_total_cost (integer cents) from GET /portfolio/settlements. Use yes_total_cost_dollars and no_total_cost_dollars.
+Removed yes_price_fixed and no_price_fixed (string aliases) from GET /portfolio/fills. Use yes_price_dollars and no_price_dollars.
+Removed position_cost, realized_pnl, fees_paid, and position_fee_cost (integer centi-cents) from the market_positions WebSocket channel. Use the _dollars equivalents.
+​
+Mar 26, 2026
+New Feature
+Upcoming
+The subaccount field is now returned on WebSocket quote_accepted and quote_executed messages when the quote or RFQ was placed from a subaccount.
+The REST Quote object now includes creator_subaccount and rfq_creator_subaccount fields, visible to the respective party.
+​
+Mar 25, 2026
+Bug Fix
+Upcoming
+Fixed GET /markets and GET /markets/{ticker} so custom_strike["Multivariate Event Ticker"] returns the actual multivariate event ticker instead of the MVE collection ticker.
+​
+Mar 19, 2026
+New Feature
+Upcoming
+Added a new multivariate_market_lifecycle WebSocket channel for multivariate event (MVE) markets.
+This channel emits MVE lifecycle messages for:
+created
+activated
+deactivated
+close_date_updated
+determined
+settled
+The existing market_lifecycle_v2 channel continues to exclude KXMVE-prefixed tickers.
+Affected channels:
+multivariate_market_lifecycle
+market_lifecycle_v2
+​
+Mar 20, 2026
+Change
+Upcoming
+Trade.created_time and MarketPosition.last_updated_ts are now required in the OpenAPI contract.
+Deprecated compatibility fields on Market and Settlement remain available, but are no longer marked as required.
+Fixed schema inconsistencies where Trade.price and EventPosition.resting_orders_count were listed as required without defined properties.
+Added semantic deprecation markers for deprecated fields such as EventData.category and MarketPosition.resting_orders_count.
+​
+Mar 12, 2026
+New Feature
+Upcoming
+Two new event types added to the market_lifecycle_v2 WebSocket channel:
+fractional_trading_updated: emitted when a market’s fractional trading setting is changed. Includes fractional_trading_enabled (boolean).
+price_level_structure_updated: emitted when a market’s price level structure is changed. Includes price_level_structure (string, e.g. "linear_cent", "deci_cent", "tapered_deci_cent").
+Additionally, the created event now includes fractional_trading_enabled and price_level_structure fields.
+Affected channel:
+market_lifecycle_v2
+​
+Mar 11, 2026
+Released
+Change
+When pulling quotes, two new fields return the computed quote size (measured in contracts) derived from the specified prices and the requested notional size in the RFQ.
+​
+Mar 11, 2026
+Change
+Upcoming
+The following legacy fields are temporarily restored to allow additional migration time. Their _dollars equivalents remain the recommended fields:
+market_positions WebSocket: position_cost, realized_pnl, fees_paid, position_fee_cost
+GET /portfolio/settlements: yes_total_cost, no_total_cost
+yes_bid_size_fp and yes_ask_size_fp are now correctly populated on nested market responses (GET /events/{ticker}).
+​
+Mar 10, 2026
+Change
+Upcoming
+Fill responses now expose yes_price_dollars and no_price_dollars to align with the API-wide _dollars naming convention. Legacy yes_price_fixed and no_price_fixed remain available for now but are deprecated.
+GET /portfolio/settlements now exposes yes_total_cost_dollars and no_total_cost_dollars in fixed-point dollars.
+Legacy settlement cent fields yes_total_cost and no_total_cost remain available for now because these _dollars fields were added late in the fixed-point migration, but clients are recommended to migrate now.
+See Fixed-Point Migration for the recommended field mappings.
+​
+Mar 8, 2026
+Breaking Change
+Upcoming
+Legacy integer count fields (with _fp equivalents) and integer cents price fields (with _dollars equivalents) will be removed from all REST and WebSocket response payloads on March 12, 2026
+Fractional trading will be enabled on 10 additional markets on March 12
+Subpenny pricing goes live on 2 markets on March 9: KXGREENLAND-29 (deci_cent) and KXGDPNOM-RUS26 (tapered_deci_cent)
+See Fixed-Point Migration for details.
+​
+Mar 7, 2026
+Change
+Upcoming
+Selected portfolio response _dollars fields now emit up to 6 decimal places, using micro_cent source values from upstream portfolio protos.
+Affected endpoints:
+GET /portfolio/orders
+GET /portfolio/orders/{order_id}
+GET /portfolio/fills
+GET /portfolio/positions
+​
+Mar 6, 2026
+New Feature
+Upcoming
+Added GET /historical/trades — a public endpoint for querying all trades archived to the historical database. Supports the same filters as GET /markets/trades.
+Use this endpoint for trades that occurred before the trades_created_ts cutoff returned by GET /historical/cutoff. See Historical Data for details.
+​
+Mar 5, 2026
+Change
+Upcoming
+Added is_yes (boolean) to the user_orders WebSocket channel
+side (string "yes"/"no") remains available for compatibility
+​
+Mar 3, 2026
+Change
+Upcoming
+Legacy integer count fields (with _fp equivalents) and integer cents price fields (with _dollars equivalents) will be removed on March 12, 2026
+Fractional trading will roll out per-market starting the week of March 9, 2026; check fractional_trading_enabled on Market responses
+On fractional-enabled markets, legacy integer fields may be truncated; migrate to _fp and _dollars to avoid data loss
+Docs: Fixed-Point Migration and Fee Rounding.
+​
+Feb 24, 2026
+New Feature
+Upcoming
+Market responses now include:
+yes_bid_size_fp: total contract size of orders to buy yes at the best bid price
+yes_ask_size_fp: total contract size of orders to sell yes at the best ask price
+Affected endpoints:
+GET /markets
+GET /markets/{ticker}
+​
+Feb 23, 2026
+New Feature
+Upcoming
+New endpoints for managing netting settings on individual subaccounts:
+GET /portfolio/subaccounts/netting: returns the netting enabled status for all subaccounts
+PUT /portfolio/subaccounts/netting: updates the netting enabled status for a specific subaccount (pass subaccount_number and enabled in the request body)
+Use subaccount_number=0 for the primary account or 1–32 for numbered subaccounts. New subaccounts inherit the primary account’s netting setting at creation time.
+​
+Feb 21, 2026
+Change
+Upcoming
+Fractional share trading is now available for testing in the demo environment on the following markets:
+KXUCL-26-ARS
+KXUCL-26-AJA
+Legacy fields will be deprecated on March 5, 2026:
+Integer count fields with an _fp equivalent will no longer be returned. See Fixed-Point Contracts for migration details.
+Integer cents price fields (e.g., yes_bid, no_ask, last_price) will no longer be returned. Their _dollars equivalents are already available. See Subpenny Pricing for details.
+More information will be forthcoming on how fee rounding works with fractional contracts.
+​
+Feb 19, 2026
+New Feature
+Upcoming
+The market_lifecycle_v2 WebSocket channel now includes a settlement_value field (fixed-point dollar string) on market_determined events, indicating the settlement price of the market.
+Expected release date: February 26, 2026
+​
+Feb 17, 2026
+New Feature
+Upcoming
+GET /portfolio/balance now accepts an optional subaccount query parameter, consistent with other portfolio endpoints (orders, fills, positions, settlements).
+Omitted or subaccount=0: returns balance and portfolio value for the primary account (default)
+subaccount=N: returns balance and portfolio value for that specific subaccount
+​
+Feb 13, 2026
+Change
+Upcoming
+The liquidity and liquidity_dollars fields on Market responses are deprecated and will return 0.
+Affected endpoints:
+GET /markets
+GET /markets/{ticker}
+GET /events
+GET /events/{ticker}
+GET /events/multivariate
+​
+Feb 16, 2026
+Change
+Upcoming
+The deprecation timeline for non fixed-point count fields has been pushed back. Fields that have a _fp equivalent will continue to be returned via API until at least February 26, 2026.
+See Fixed-Point Contracts for updated migration details.
+​
+Feb 19, 2026
+New Feature
+Upcoming
+Kalshi now partitions exchange data into live and historical tiers. Historical data must be accessed via the new historical API endpoints. The GET /historical/cutoff endpoint returns the cutoff timestamps that define this boundary.
+Cutoff timestamps and what they mean:
+market_settled_ts — partitioned by market settlement time. Markets and their candlesticks that settled before this timestamp are only available via GET /historical/markets and GET /historical/markets/{ticker}/candlesticks.
+trades_created_ts — partitioned by trade fill time. Fills that occurred before this timestamp are only available via GET /historical/fills.
+orders_updated_ts — partitioned by order cancellation or execution time. Orders canceled or fully executed before this timestamp are only available via GET /historical/orders. Resting (active) orders are unaffected and always appear in GET /portfolio/orders.
+New endpoints:
+GET /historical/cutoff — returns the market, trade, and order cutoff timestamps
+GET /historical/markets — settled markets older than the cutoff
+GET /historical/markets/{ticker} — single historical market by ticker
+GET /historical/markets/{ticker}/candlesticks — candlestick data for historical markets
+GET /historical/fills — trade fills older than the cutoff
+GET /historical/orders — canceled/executed orders older than the cutoff
+Impacted live endpoints:
+GET /markets, GET /markets/{ticker} — settled markets older than market_settled_ts will not appear
+GET /events with with_nested_markets=true — nested markets older than market_settled_ts will not be included
+GET /series/{series_ticker}/markets/{ticker}/candlesticks, GET /markets/candlesticks — candlestick data is tied to the market; historical markets’ candlesticks must be fetched from GET /historical/markets/{ticker}/candlesticks
+GET /markets/trades, GET /portfolio/fills — fills older than trades_created_ts will not appear
+GET /portfolio/orders — completed/canceled orders older than orders_updated_ts will not appear (resting orders are unaffected)
+​
+Feb 11, 2026
+Change
+Upcoming
+POST /portfolio/orders removed type; type=market is no longer offered.
+​
+Feb 12, 2026
+Change
+Upcoming
+The market_lifecycle_v2 WebSocket channel no longer emits lifecycle messages for multivariate event (MVE) markets and events. All events and markets with KXMVE ticker prefix are now filtered from all lifecycle message types on this channel.
+Affected channel:
+market_lifecycle_v2
+​
+Feb 12, 2026
+Change
+Upcoming
+The ticker_v2 WebSocket channel has been removed. This was an undocumented experimental channel intended as a v2 iteration of the ticker channel but was rolled back due to user feedback.
+Users should continue using the standard ticker channel for real-time market updates, which includes top-of-book prices, sizes, and last trade information.
+Removed channel:
+ticker_v2
+​
+Feb 11, 2026
+New Feature
+Upcoming
+ticker channel now provides high precision time field.
+skip_ticker_ack subscription-level flag supports skipping market tickers sent in the OK message following a channel update.
+​
+Feb 11, 2026
+Change
+Upcoming
+Market response payloads now include fractional_trading_enabled consistently across event and market data surfaces.
+Affected endpoints:
+GET /events
+GET /events/{event_ticker}
+GET /markets
+GET /markets/{ticker}
+​
+Feb 5, 2026
+New Feature
+Upcoming
+The GET /incentive_programs endpoint now returns a market_id field containing the market’s unique identifier for each incentive program.
+Affected endpoint:
+GET /incentive_programs
+​
+Feb 3, 2026
+New Feature
+Upcoming
+Added user_orders WebSocket channel to stream real-time order updates (created, updated, canceled, executed) for the authenticated user. Supports optional market_tickers filter and dynamic update_subscription commands to add or remove markets.
+New channel:
+user_orders
+​
+Feb 3, 2026
+Change
+Upcoming
+GET /portfolio/order_groups and GET /portfolio/order_groups/{order_group_id} now accept an optional subaccount query parameter. When provided, results are filtered to that specific subaccount. When omitted, results are returned across all subaccounts.
+Affected endpoints:
+GET /portfolio/order_groups
+GET /portfolio/order_groups/{order_group_id}
+​
+Feb 2, 2026
+Upcoming
+New Feature
+The POST /communications/rfqs endpoint now accepts an optional subaccount parameter to create RFQs on behalf of a subaccount. The GET /communications/rfqs endpoint now accepts an optional subaccount query parameter to filter RFQs by subaccount.
+Affected endpoints:
+POST /communications/rfqs
+GET /communications/rfqs
+​
+Jan 30, 2026
+Upcoming
+New Feature
+Order queue position returns queue_position_fp representing the quantity of shares preceeeding the given order. Note: the new field is 0-indexed, e.g. the first order in the queue returns 0.00.
+Affected endpoints:
+GET /portfolio/orders/queue_positions
+GET /portfolio/orders/{order_id}/queue_position
+​
+Feb 12, 2026
+New Feature
+Upcoming
+The ticker and margin_ticker WebSocket channels now include top-of-book sizes and last trade size:
+yes_bid_size_fp / bid_size_fp — number of contracts at the best bid price
+yes_ask_size_fp / ask_size_fp — number of contracts at the best ask price
+last_trade_size_fp — number of contracts in the most recent trade
+Size changes (even without price changes) now trigger ticker updates. All size fields are fixed-point strings supporting fractional contracts.
+Affected channels:
+ticker
+margin_ticker
+​
+Jan 29, 2026
+Change
+Upcoming
+Order responses now include subaccount_number (0 for primary, 1-32 for subaccounts) for direct users.
+Affected endpoints:
+GET /portfolio/orders
+GET /portfolio/orders/{order_id}
+​
+Jan 29, 2026
+Change
+Upcoming
+The subaccount query parameter behavior has been updated for orders, fills, and settlements. When subaccount is omitted, results are returned across all subaccounts for the authenticated direct member. When subaccount is provided (including 0 for primary), results are filtered to that specific subaccount.
+Affected endpoints:
+GET /portfolio/orders
+GET /portfolio/fills
+GET /portfolio/settlements
+​
+Jan 29, 2026
+Upcoming
+Breaking Change
+See Fixed-Point Contracts for updated migration details.
+​
+Jan 29, 2026
+Change
+Upcoming
+Fill WebSocket messages now include fee_cost as a fixed-point dollars string.
+Affected channel:
+fill
+​
+Jan 28, 2026
+New Feature
+Upcoming
+The following endpoints now accept an optional subaccount parameter:
+Order operations:
+DELETE /portfolio/orders/{order_id} - Cancel order
+POST /portfolio/orders/{order_id}/amend - Amend order
+POST /portfolio/orders/{order_id}/decrease - Decrease order
+Order group operations:
+POST /portfolio/order_groups - Create order group
+PUT /portfolio/order_groups/{order_group_id}/limit - Update order group limit
+PUT /portfolio/order_groups/{order_group_id}/trigger - Trigger order group
+DELETE /portfolio/order_groups/{order_group_id} - Delete order group
+​
+Jan 28, 2026
+New Feature
+Upcoming
+Batch cancel now supports per-order subaccounts while remaining backwards compatible with the existing ids payload.
+Batch cancel:
+POST /portfolio/orders/batched/cancel
+New request shape: orders: [{ order_id, subaccount? }] (subaccount defaults to 0)
+Legacy ids array is still accepted and maps to subaccount 0
+​
+Jan 28, 2026
+New Feature
+Upcoming
+Added target_cost_dollars (and rfq_target_cost_dollars on quotes) as a fixed-point dollar string to RFQ and Quote responses. The CreateRFQ endpoint now accepts target_cost_dollars as an alternative to target_cost_centi_cents.
+The target_cost_centi_cents and rfq_target_cost_centi_cents fields are now deprecated.
+Affected endpoints:
+POST /communications/rfqs
+GET /communications/rfqs
+GET /communications/rfqs/{rfq_id}
+GET /communications/quotes
+GET /communications/quotes/{quote_id}
+​
+Jan 27, 2026
+Breaking Change
+Upcoming
+The subaccount balance field will be represented as a fixed-point dollars string instead of a centicent integer.
+Affected endpoint:
+GET /portfolio/subaccounts/balances
+​
+Jan 27, 2026
+New Feature
+Upcoming
+The exhange fee_cost will be made available on the Fills API starting January 28, 2026.
+Affected endpoint:
+GET /portfolio/fills
+​
+Jan 26, 2026
+New Feature
+Upcoming
+Added more specific error codes for order validation failures. These replace the generic invalid_order response in certain cases:
+New error codes:
+invalid_order_size - Order quantity is invalid
+available_balance_too_low - Insufficient available balance for the order
+order_id_and_client_order_id_mismatch - OrderID does not match ClOrdID on amend/cancel
+order_side_mismatch - Order side mismatch on amend/cancel
+order_ticker_mismatch - Market ticker mismatch on amend/cancel
+Affected endpoints:
+POST /portfolio/orders
+POST /portfolio/orders/{order_id}/amend
+DELETE /portfolio/orders/{order_id}
+​
+Jan 22, 2026
+New Feature
+Upcoming
+The POST /communications/quotes endpoint now accepts an optional subaccount parameter to create quotes on behalf of a subaccount.
+Affected endpoint:
+POST /communications/quotes
+​
+Jan 22, 2026
+Change
+Upcoming
+New endpoint which provides authorized user their api tier and corresponding read and write limits.
+New endpoint:
+GET /account/limits
+Release date: January 28, 2026
+​
+Jan 22, 2026
+New Feature
+Upcoming
+Added order_group_updates WebSocket channel to stream order group lifecycle updates (created, triggered, reset, deleted, limit_updated). Payloads include contracts_limit_fp for created and limit_updated events.
+New channel:
+order_group_updates
+Release date: January 29, 2026
+​
+Jan 21, 2026
+Change
+Upcoming
+The client_order_id and updated_client_order_id fields in amend order requests are now optional.
+Behavior changes:
+You can now amend orders without providing client_order_id fields by using only the order_id from the URL path
+If you provide an updated_client_order_id, the order can be found by the exchange and the client_order_id updated just on order_id alone
+Affected endpoint:
+POST /trade-api/v2/portfolio/orders/{order_id}/amend
+Example:
+{
+  "ticker": "MARKET-TICKER",
+  "side": "yes",
+  "action": "buy",
+  "count_fp": "50.00",
+  "yes_price": 30
+}
+This will amend the order identified by order_id without requiring client_order_id fields.
+Release date: January 28, 2026
+​
+Jan 29, 2026
+Released
+Release date: January 29, 2026
+​
+Jan 29, 2026
+New Feature
+Upcoming
+Added an endpoint to update the contracts limit for an order group (rolling 15-second window). If the updated limit would immediately trigger the group, all orders in the group are canceled and the group is triggered.
+New endpoint:
+PUT /portfolio/order_groups/{order_group_id}/limit
+Response updates:
+GET /portfolio/order_groups
+GET /portfolio/order_groups/{order_group_id}
+Both now include contracts_limit and contracts_limit_fp.
+Release date: January 29, 2026
+​
+Jan 22, 2026
+Documentation
+Released
+Added *_fp fixed-point contract count fields in the WebSocket AsyncAPI spec and examples (orderbook, ticker, trades, fills, positions, communications). See the WebSocket reference.
+Release date: January 22, 2026
+​
+Jan 21, 2026
+New Feature
+Upcoming
+Added updated_time to Market responses and min_updated_ts filter to GET /markets, which filters for only markets updated later than the provided unix ts.
+Affected endpoints:
+GET /markets/{ticker}
+GET /markets.
+​
+Jan 20, 2026
+Change
+Upcoming
+Currently, a market settled to a scalar result will return "" in the market_result field. Starting in the next release, this value will read "scalar" instead.
+Affected endpoints:
+GET /markets/{ticker}
+GET /markets
+Release date: January 28, 2026
+​
+Jan 21, 2026
+New Feature
+Upcoming
+Added manual trigger support for order groups.
+New endpoint:
+PUT /portfolio/order_groups/{order_group_id}/trigger
+Release date: January 22, 2026
+​
+Jan 16, 2026
+Change
+Upcoming
+Maker RFQ client order IDs now use the format quote:<hash>:<quote_id>, where hash is an 8-character hash segment and the maker’s quote ID is added as a suffix.
+Release date: January 22, 2026
+​
+Jan 16, 2026
+New Feature
+Upcoming
+Added include_latest_before_start parameter to the single market candlesticks endpoint for price continuity.
+When set to true, prepends a synthetic candlestick that:
+Uses the close price from the most recent candlestick before start_ts
+Sets previous_price to enable continuous price charting
+Affected endpoint:
+GET /series/{series_ticker}/markets/{ticker}/candlesticks
+Release date: January 22, 2026
+​
+Jan 15, 2026
+New Feature
+Upcoming
+Added *_fp string fields for contract counts across REST API requests and responses.
+Example order response:
+{
+  "count": 10,
+  "count_fp": "10.00",
+  "fill_count": 5,
+  "fill_count_fp": "5.00"
+}
+See Fixed-Point Contracts for migration details.
+Release date: Jan 22, 2026
+​
+Jan 13, 2025
+Feature
+Upcoming
+Settlement value on component legs are now reported when pulling MVEs.
+Release date: January 13, 2025
+​
+Jan 12, 2026
+New Feature
+Upcoming
+Added sharding support to the communications WebSocket channel for high-throughput RFQ/quote consumers.
+New subscription parameters:
+shard_factor (int): Number of shards to divide messages across (e.g., 4)
+shard_key (int): Which shard this connection receives (0 to shard_factor-1)
+Messages are sharded by market_ticker using consistent hashing. Clients can run multiple connections with different shard_key values to distribute load while ensuring complete coverage.
+Validation:
+shard_factor must be > 0 when provided
+shard_key must be >= 0 and < shard_factor
+shard_key requires shard_factor to be set
+Example subscription:
+{
+  "id": 1,
+  "cmd": "subscribe",
+  "params": {
+    "channels": ["communications"],
+    "shard_factor": 4,
+    "shard_key": 0
+  }
+}
+No breaking changes: When these parameters are omitted, all messages are received as before. Existing integrations are unaffected.
+​
+Jan 9, 2026
+New Feature
+Upcoming
+New endpoints for managing subaccounts within a user’s portfolio.
+New endpoints:
+POST /portfolio/subaccounts - Create a new subaccount
+GET /portfolio/subaccounts/balances - Get balances for all subaccounts
+POST /portfolio/subaccounts/transfer - Transfer funds between subaccounts
+GET /portfolio/subaccounts/transfers - Get paginated history of subaccount transfers
+Note: Transfers require a unique client_transfer_id for idempotency.
+​
+Jan 9, 2025
+New Feature
+Upcoming
+On GET /markets, responses may bear is_provisional: true, indicating that the market will be removed from the API if it has no activity by settlement time.
+Notes:
+Historical and existing markets are unaffected, this change only applies going forward.
+A market will never transition into the provisional state if it was not created as provisional.
+Expected release date: January 9, 2025.
+​
+Jan 6, 2026
+New Feature
+Upcoming
+Added optional volume field to Series responses showing total contracts traded across all events in the series.
+Affected endpoints:
+GET /series - Added include_volume query parameter (default: false)
+GET /series/{series_ticker} - Added include_volume query parameter (default: false)
+When include_volume=true, the response includes the volume field with the total contracts traded.
+Release date: January 15, 2026
+​
+Jan 6, 2026
+Breaking Change
+Upcoming
+Cent-denominated price fields will be removed from Market responses.
+Affected endpoints:
+GET /markets
+GET /markets/{ticker}
+GET /events
+GET /events/{ticker}
+Fields to be removed:
+response_price_units, notional_value, yes_bid, yes_ask, no_bid, no_ask, last_price, previous_yes_bid, previous_yes_ask, previous_price, liquidity → Use *_dollars equivalents (e.g., yes_bid_dollars)
+tick_size → Use price_level_structure and price_ranges
+Release date: January 15, 2026
+​
+Jan 5, 2026
+Breaking Change
+Upcoming
+The deprecated fields category and risk_limit_cents will be removed from Market responses.
+Affected endpoints:
+GET /markets
+GET /markets/{ticker}
+Release date: January 8, 2026
+​
+Dec 22, 2025
+Bug Fix
+Released
+Search endpoints now accept lowercase query parameters for improved flexibility and consistency.
+Release date: December 22, 2025
+​
+Dec 19, 2025
+New Feature
+Upcoming
+Added settlement_ts field to GET /markets and GET /markets/{ticker} responses.
+Release date: December 25, 2025
+​
+Dec 16, 2025
+Documentation
+Released
+The Market response object now documents all possible status values: initialized, inactive, active, closed, determined, disputed, amended, finalized.
+​
+Dec 13, 2025
+Upcoming
+In GET /markets, markets that have been paused by an administrator will be available under new the paused status filter.
+​
+Dec 11, 2025
+New Feature
+Upcoming
+GET /portfolio/settlements will return each settled position’s Event Ticker. Release Date: December 18, 2025
+​
+Dec 18, 2025
+New Feature
+Upcoming
+API keys now support a scopes field. Valid scopes are read and write. Keys default to full access if not specified. All existing API keys will have both scopes.
+Release date: December 18, 2025
+​
+Dec 5, 2025
+Breaking Change
+Upcoming
+GET /portfolio/positions will only return unsettled positions. For fetching settled market positions, switch to GET /portfolio/settlements.
+Release date: December 11, 2025
+​
+Dec 2, 2025
+Breaking Change
+Upcoming
+Breaking Change: GET /events excludes multivariate events
+Release date: December 4, 2025
+​
+Dec 1, 2025
+Upcoming
+Release date: December 4, 2025
+​
+Dec 1, 2025
+Upcoming
+DELETE /portfolio/orders/batched is now generally available. Advanced API access is no longer required. (The Nov 14th update only applied to POST.)
+Release date: December 4, 2025
+​
+Nov 29, 2025
+Upcoming
+GET /live_data/{type}/milestone/{milestone_id} and GET /live_data/batch now returns milestone_id in the response.
+Release date: December 4, 2025
+​
+Nov 23, 2025
+Upcoming
+Updates to filtering in GET /markets
+Inactive markets during tradable hours will returned in the open selector.
+Inactive markets during tradable hours no longer appear in the closed selector.
+Restricting to a single status filter allowed per request (previously announced).
+Release date: November 27, 2025
+​
+Nov 21, 2025
+Upcoming
+Subpenny fields yes_bid_dollars and no_bid_dollars available on the Get Quote API. Affected endpoints:
+GET /communications/quotes
+GET /communications/quotes/{quote_id}
+​
+Nov 27, 2025
+New Feature
+Upcoming
+Adds new endpoint GET /markets/candlesticks
+Retrieve candlestick data for multiple markets in a single API call. Supports up to 10,000 candlesticks total across all requested markets.
+Expected release: November 27, 2025
+​
+Nov 21, 2025
+Breaking Change
+Upcoming
+Breaking changes to order expiration and immediate-or-cancel (IoC) handling:
+Past expiration timestamps now rejected: Orders with expiration_ts in the past will be rejected with error “Expiration timestamp must be in the future” instead of being automatically converted to IoC orders.
+IoC + expiration_ts combination rejected: Orders cannot specify both time_in_force: "immediate_or_cancel" and expiration_ts. This will be rejected at the API level with error “Cannot specify both immediate_or_cancel and expiration_ts”.
+IoC orders no longer support expiration: The IoC order type is now independent and does not accept an expiration timestamp.
+Migration guide: If you were previously using past expiration_ts values to indicate IoC behavior, you must now explicitly set time_in_force: "immediate_or_cancel" instead.
+Expected release: TBD
+​
+Nov 20, 2025
+Upcoming
+‘Pending’ is being removed from the status enum on orders
+Expected release: November 27, 2025
+​
+Nov 14, 2025
+Upcoming
+POST /portfolio/orders/batched will now be generally available. Advanced API access is no longer a prerequisite.
+Release date: November 20, 2025
+​
+Nov 14, 2025
+New Feature
+Upcoming
+Added created_time to GET /markets && GET /market responses.
+Release date: November 20, 2025
+​
+Nov 11, 2025
+Breaking Change
+Released
+Breaking changes planned to GET /markets endpoint for performance reasons: Timestamp filters will be mutually exclusive from other timestamp filters and certain status filters.
+Compatible Timestamp Filters	Additional Status Filters
+min_created_ts, max_created_ts	unopened, open, empty
+min_close_ts, max_close_ts	closed, empty
+min_settled_ts, max_settled_ts	settled, empty
+​
+Nov 11, 2025
+New Feature
+Released
+Added new timestamp filters for the GET /markets endpoint:
+min_created_ts
+max_created_ts
+min_settled_ts
+max_settled_ts
+​
+Nov 7, 2025
+Breaking Change
+Upcoming
+GET /portfolio/positions will no longer return resting_orders_count in both the event_positions and market_positions field.
+The resting_order_count filter on GET /portfolio/positions will no longer be supported. Requests specifying this filter will return a 400 error.
+Expected release: November 13, 2025
+​
+Nov 13, 2025
+Upcoming
+GET /portfolio/settlements now returns the sum of trade fees paid by the user on a settled market position.
+​
+Nov 6, 2025
+Bug Fix
+Upcoming
+Fixed two issues with the GET /events endpoint’s limit parameter:
+Default increased: The default limit is now 200 (previously 100) to return more results per page
+Parameter: Requests with with_nested_markets=true now properly respect limit=200 instead of being capped at 100
+​
+Nov 6, 2025
+Upcoming
+The GET /portfolio/positions endpoint now includes total_cost_shares, which tracks the total number of shares traded on an event (including both YES and NO contracts).
+​
+Nov 6, 2025
+New Feature
+Upcoming
+Added comprehensive support for multivariate events (combos) with new API endpoints and enhanced filtering:
+New Endpoint and deprecation of multivariate events in GetEvents endpoint
+GET /events/multivariate - Retrieve multivariate events with filtering by series and collection ticker.
+GET /events will EXCLUDE multivariate events upon the next release (November 13th). Please use the new endpoint!
+Enhanced Market Filtering:
+GET /markets now supports mve_filter parameter:
+"only" - Returns only multivariate events
+"exclude" - Excludes multivariate events
+No parameter - Returns all events (default behavior)
+Expected release: November 6th, 2025
+​
+Oct 24, 2025
+Bug Fix
+Upcoming
+Fixed batch order creation to return proper error details when post-only orders cross the market. The response now includes:
+Error code: "invalid order"
+Error details: "post only cross"
+This makes the batch endpoint consistent with single order creation and provides clear feedback on why post-only orders were rejected.
+​
+Oct 20, 2025
+Released
+The GET /portfolio/orders endpoint’s event_ticker parameter now supports filtering by multiple events using comma-separated values.
+Example usage:
+GET /portfolio/orders?event_ticker=EVENT1,EVENT2,EVENT3
+Backward Compatible:
+Single event ticker queries continue to work as before
+Multiple event tickers return orders from all specified events
+​
+Oct 19, 2025
+Bug Fix
+Released
+Fixed missing fields in Quote responses: rfq_target_cost_centi_cents, rfq_creator_order_id, and creator_order_id are now properly included in all Quote-related endpoints.
+​
+Oct 16, 2025
+Released
+The GET /events endpoint now supports an optional flag, with_milestones, that includes all milestones related to the returned events.
+Expected release: October 16, 2025
+​
+Oct 14, 2025
+Released
+The order returned by create order is now the same model as the model returned by get order.
+​
+Oct 13, 2025
+Released
+The GET /v2/incentive_programs and GET /incentive_programs endpoints now return a series_ticker field for each incentive program.
+Expected release: October 13, 2025
+​
+Oct 10, 2025
+Breaking Change
+Released
+The price_level_structure field has been moved from the event level to the market level. Each market now has its own price_level_structure field.
+Affected endpoints:
+GET /trade-api/v2/events
+GET /trade-api/v2/events/:event_ticker
+GET /trade-api/v2/markets
+GET /trade-api/v2/markets/:ticker
+Note: The price_level_structure field on event objects is now deprecated and will be removed. Please use the field on individual market objects instead.
+Expected release date: Oct 15th, 2025
+​
+Oct 13, 2025
+Bug Fix
+Breaking Change
+Released
+Fixed the GET /series endpoint’s tags parameter to properly support tags containing spaces. Previously, the parameter would split on both commas AND spaces, breaking searches for tags like “Rotten Tomatoes”.
+Breaking Change:
+The tags query parameter now only splits on commas (,), not spaces
+Tags with spaces (e.g., “Rotten Tomatoes”) now work correctly
+Multiple tags must be comma-separated: ?tags=Rotten Tomatoes,Television
+Before (broken):
+GET /series?tags=Rotten Tomatoes
+// Was incorrectly parsed as: ["Rotten", "Tomatoes"]
+// Result: No matches found
+After (fixed):
+GET /series?tags=Rotten Tomatoes
+// Correctly parsed as: ["Rotten Tomatoes"]
+// Result: Returns series with the "Rotten Tomatoes" tag
+
+GET /series?tags=Rotten Tomatoes,Television
+// Correctly parsed as: ["Rotten Tomatoes", "Television"]
+// Result: Returns series with either tag
+This change may affect integrations that relied on space-separated tags. Please update to use comma-separated tags only.
+​
+Oct 8, 2025
+Bug Fix
+Released
+Fixed routing inconsistency where certain collection endpoints required trailing slashes, causing unnecessary 301 redirects for requests without them.
+Endpoints now returning 200 for requests without trailing slash (previously returned 301):
+GET /milestones
+GET /structured_targets
+GET /multivariate_event_collections
+GET /series
+GET /api_keys
+POST /api_keys
+Note: Requests with trailing slashes (e.g., /milestones/) will now receive a 301 redirect to the version without the trailing slash, which is the opposite of the previous behavior.
+​
+Oct 9, 2025
+Released
+Subpenny fields have been added to orders (taker_fees_dollars, maker_fees_dollars), as well as to public trades (yes_price_dollars, no_price_dollars).
+Endpoints affected:
+GET /trade-api/v2/portfolio/orders
+GET /trade-api/v2/markets/trades
+​
+Oct 9, 2025
+Released
+Fields have been added to all RFQ and quote messages to support subpenny pricing via the dollar normalized price fields. For more info reference:
+Subpenny Pricing
+Websocket Documentation
+​
+Oct 7, 2025
+Released
+Enhanced the existing GET /portfolio/balance endpoint to include a portfolio_value field that provides the total portfolio value (available balance plus current market value of all positions), both in cents.
+​
+Oct 1, 2025
+Released
+The GET /series/fee_changes endpoint now returns user-facing fee type names (quadratic, quadratic_with_maker_fees, flat) instead of internal fee structure names. This change also applies to CustomerIO notifications for scheduled series fee updates.
+Expected release: October 1, 2025
+​
+Sep 25, 2025
+Released
+Repeated subscriptions on the same websocket call will no longer error. If passing the same market tickers as before, no action will be taken. If passing new market tickers, they will be added to your existing subscription.
+Additionally, the user may supply WS Command list_subscriptions to view their existing subscriptions.
+Expected release: October 1, 2025
+​
+Sep 25, 2025
+Released
+For optimization purposes, partial fills generated by self-crossing FoK orders are not rolled back. If a FoK order self-crosses, order execution proceeds based on self_trade_prevention_type:
+taker_at_cross: the taker is canceled, execution stops. Any partial fills are executed.
+maker: the maker is canceled, execution continues. After execution, remaining taker quantity is canceled. Any fills are executed.
+This fixes a bug where partially filled FoK orders with Maker STP entered into the book after self-crossing. Expected enforced date: Oct 1, 2025.
+​
+Sep 22, 2025
+Released
+User seeking a simple way to determine the direction of their fill should reference purchased_side. Both BUY YES or SELL NO result in purchased_side = YES. The addition of this field is the first step in standardizing the fills websocket and REST endpoints, which have different conventions for the interpretation ‘side’ and ‘user_action’.
+Expected Enforce Date: deprecation date for existing fields not yet scheduled.
+​
+Sep 21, 2025
+Released
+Added new public API endpoint for getting all of a series’ scheduled fees:
+GET /series/fee_changes - Get a series’ fee changes. If query string parameter show_historical is set to true, ALL fee changes previous and upcoming will be shown. If set to false, only upcoming fee changes will be shown
+​
+Sep 25, 2025
+Breaking Change
+Released
+Specifying order_type is no longer required and only limit type orders will be supported. Price must be supplied based on the underlying market structure. Example usage:
+{"yes_price": 99, "side: "yes"} // buy yes or sell no at market price
+{"no_price": 99, "side: "no"} // buy no or sell yes at market price
+Expected enforce date: Sep 25, 2025
+​
+Sep 18, 2025
+Breaking change
+Released
+WebSocket connections per user are limited by usage tier. The default limit begins at 200 and increases based on API usage tier.
+​
+Sep 18, 2025
+Released
+A new WS channel is being introduced for streaming information related to pre-trade communications (RFQs and quotes).
+​
+Sep 15, 2025
+Released
+Additional metadata is being added to RFQs on multivarate events (MVEs) that break down their component parts explicitly. Market payloads are also being expanded with these new optional fields that are filled only for MVE markets.
+​
+Sep 15, 2025
+Released
+Added new public API endpoint for event candlesticks:
+GET /candlesticks - Get candlesticks for all markets associated with an event. If the # of candlesticks exceeds 5000, paginate the results and return an adjustedEndTs which should be used as the start_ts for your next request.
+​
+Sept 11, 2025
+SDK
+Released
+The TypeScript SDK is now available through NPM! Install with npm install kalshi-typescript.
+Documentation and examples available at docs.kalshi.com
+​
+Sep 11, 2025
+Released
+Added new public API endpoint for forecast percentiles history:
+GET /forecast_percentiles_history - Get percentile history of a event forecast
+​
+Sep 10, 2025
+Released
+Added new public API endpoint for incentive programs (not yet live):
+GET /incentive_programs - List incentive programs with filtering options (by market ticker, active status, payout status)
+​
+Sep 9, 2025
+Released
+Subpenny pricing fields have been added to websocket messages. Any message bearing price in cents will now also bear an equivalent fixed-point dollars field.
+For more info, see Subpenny Pricing.
+​
+Sep 9, 2025
+Released
+Both the individual and batch GET events endpoints now also return available_on_brokers which indicates that they are available on intermediate platforms/ brokers.
+​
+Sep 6, 2025
+Breaking Change
+Released
+The python SDK is being generated from our OpenAPI spec and is available through pip with pip install kalshi-python. Docs for the new SDK are available on docs.kalshi.com/python-sdk.
+​
+Aug 31, 2025
+Breaking Change
+Released
+Subpenny pricing fields have been added to APIs involving price, fees, and money in general. E.g. next to a field called "price": 12 (representing 12 cents), you will also see "price_dollars": "0.1200", which is a string bearing a fixed-point representation of money accuate to at 4 decimal points.
+For now, this change is read-only, meaning that the minimum allowable tick size for orders is still 1c. Eventually, we will introduce sub-penny pricing on orders. For now, please prepare for an eventual migration to the higher granularity price representation.
+For more info, see Subpenny Pricing.
+​
+Sep 2, 2025
+Released
+The market payload has been updated to include two new fields that describe markets which are part of Multivariate Events.
+​
+Sep 2, 2025
+Released
+The market payload has been updated to include two new fields that describe markets which are part of Multivariate Events.
+​
+Aug 21, 2025
+Released
+The MVE payload has been expanded to support more flexible structures. Several fields that are now redundant are deprecated, but not yet removed.
+​
+Aug 21, 2025
+New Feature
+Released
+The Settlements API now includes the settlement value for a yes contract.
+​
+Aug 21, 2025
+Bug Fix
+Released
+The get_milestones endpoint now uses case-insensitive matching for the category parameter, resolving inconsistent filtering behavior between “Sports” and “sports”.
+​
+Aug 14, 2025
+New Feature
+Released
+Filtering events by close ts and series by tags supported in the API.
+​
+Aug 13, 2025
+Released
+The batch order endpoints are now available to all API users in the demo environment:
+Affected Endpoints:
+POST /portfolio/orders/batched (BatchCreateOrders)
+DELETE /portfolio/orders/batched (BatchCancelOrders)
+Changes:
+Basic tier users can now access batch endpoints in demo environment
+Production environment remains unchanged - Advanced tier or higher still required
+Rate limits still apply based on user tier
+This change enables developers to test batch order functionality without needing Advanced tier access in the demo environment.
+​
+Aug 13, 2025
+Documentation
+Released
+The error messages when an incorrect API signature is passed have been improved
+​
+Aug 9, 2025
+Documentation
+Released
+The OpenAPI specification for the Kalshi API is now available at https://docs.kalshi.com/openapi.yaml. This allows developers to easily generate client libraries and integrate with the API using OpenAPI-compatible tools.
+​
+Aug 8, 2025
+Released
+New Feature
+Added client_order_id field to orderbook delta WebSocket messages. This field appears only when you caused the orderbook change and contains the client_order_id of your order that triggered the delta.
+WebSocket Message Enhancement:
+New field: client_order_id (string, optional)
+Present only when the authenticated user’s order causes the orderbook change
+Contains the client-provided order ID of the triggering order
+See the WebSocket documentation for implementation details.
+​
+Aug 1, 2025
+Released
+New Feature
+Added GET /portfolio/orders/queue_positions endpoint for retrieving queue positions of multiple resting orders.
+Request Parameters:
+market_tickers (optional): Array of market tickers to filter by
+event_ticker (optional): Event ticker to filter by
+Note: You must specify one of market_tickers and event_ticker in the request.
+​
+July 31, 2025
+Released
+Breaking Change
+Documentation
+We are migrating our API documentation to a new platform:
+RSS feed moved from https://trading-api.readme.io/changelog.rss to https://docs.kalshi.com/changelog/rss.xml
+Documentation site trading-api.readme.io is now deprecated
+New documentation home: https://docs.kalshi.com
+Historical changelog entries will not be backfilled to the new RSS feed
+Please update your bookmarks and RSS subscriptions.
+​
+July 31, 2025
+Released
+The GetEventMetadata endpoint has been expanded to include settlement sources.
+​
+July 29, 2025
+Released
+Breaking Change
+The GetApiVersion endpoint has been removed. API versioning will not be available for the time being.

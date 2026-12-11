@@ -1,0 +1,829 @@
+# tactiq.io free youtube transcript
+# Kalshi API: Stink Bids and Super Bowl Data Exploration in Python
+# https://www.youtube.com/watch/PQe9K2aEO5I
+
+00:00:00.080 All right, so what I have on my screen
+00:00:01.360 here is the NFC Championship game. The
+00:00:03.520 Rams versus the Seahawks. The Rams have
+00:00:05.920 just got to the red zone here, and
+00:00:07.359 people are getting excited about the two
+00:00:09.440 touchdown prop bet for Puka Nakua. He
+00:00:11.440 has zero touchdowns right now, but
+00:00:13.040 people are bidding up the yes contract,
+00:00:14.799 saying, &quot;Oh, I think he's going to score
+00:00:16.560 uh two touchdowns.&quot; And I'm on the other
+00:00:18.560 side of this bet. So, you see in the
+00:00:20.240 bottom right, I have a Python program
+00:00:21.840 running that's placed these stink bids,
+00:00:23.920 these low ball bets on the no side at 78
+00:00:27.039 cents, 77 cents, and 76 cents. Uh, watch
+00:00:29.679 what happens here. So, you see on the
+00:00:30.800 left side in the order book here, uh,
+00:00:33.040 you see I have these 10 contracts here,
+00:00:34.960 uh, at two different levels, 78 cents
+00:00:36.559 and 77 cents. You're going to see Matt
+00:00:38.160 Stafford is about to get sacked here.
+00:00:40.160 But, you're going to see, um, I actually
+00:00:41.840 get filled here is what's interesting,
+00:00:43.600 but you see a lot of people were bidding
+00:00:44.879 above me that were getting a fills like
+00:00:46.879 right above me. So, they're probably
+00:00:48.000 making a lot more money than me by
+00:00:49.520 betting 4, see $4,000, $5,000 right
+00:00:51.840 there. But, you're going to see um,
+00:00:53.520 after that order wall gets cleared, see
+00:00:55.520 eight, that 10 became a two. That means
+00:00:57.840 I got eight contracts filled right there
+00:00:59.680 and I was able to get uh eight contracts
+00:01:02.160 at only uh 78 cents which is quite a
+00:01:04.799 good deal. And now that Matt Stafford's
+00:01:06.479 got sack there, uh they have to kick a
+00:01:08.240 field goal. Uh that yes price is going
+00:01:10.400 to revert. Uh the odds of Pukanaku
+00:01:12.400 scoring two touchdowns go way down to 6
+00:01:14.320 cents. And then my contract is going to
+00:01:16.320 be worth uh 94 cents right there. And so
+00:01:18.720 you see here I've recorded um the price
+00:01:21.280 here. And you see um those eight notes
+00:01:23.520 that I got at 78 cents are now worth uh
+00:01:25.840 94 cents. And so that's immediately what
+00:01:28.479 20% profit or so. So I thought this
+00:01:30.479 would be a pretty cool example I could
+00:01:32.320 use to demonstrate the Koshi API and
+00:01:34.400 write some Python code. A number of
+00:01:36.159 people have asked me to uh share some
+00:01:37.920 code and talk about it a bit more. So
+00:01:39.439 I'm going to do a quick coding tutorial.
+00:01:41.600 Um so since it's Super Bowl weekend
+00:01:43.439 right now, I thought it'd be cool to
+00:01:45.040 explore Super Bowl prop bets. And so how
+00:01:47.920 did I actually uh locate that Puka Nua
+00:01:50.880 bet? Right. And so the first thing we're
+00:01:52.799 going to do is do some data exploration.
+00:01:55.119 and I'm going to focus on uh browsing
+00:01:57.040 for the Super Bowl prop bets and how to
+00:01:58.799 write the Python code to actually locate
+00:02:01.040 individual prop bets and what the prices
+00:02:03.439 are on those contracts. Then um so
+00:02:06.159 that's all public data. And so then I
+00:02:08.560 need to show you how to get your own API
+00:02:11.200 key and set it up so you can
+00:02:12.319 authenticate against your account to
+00:02:14.160 actually build a bot and actually
+00:02:15.599 programmatically submit orders. And so
+00:02:17.680 the second part of this is going to be
+00:02:19.680 how to programmatically submit these
+00:02:21.280 stink bits. So, how to uh
+00:02:23.040 programmatically submit limit orders at
+00:02:24.959 certain prices, right? And how to fetch
+00:02:26.959 the order book and possibly determine
+00:02:28.800 the appropriate levels where to submit
+00:02:30.959 these orders. All right, let's go ahead
+00:02:32.400 and get started with the tutorial. I
+00:02:34.239 have it linked down below a notebook
+00:02:36.000 that you can follow along. It's a Google
+00:02:37.840 Collab notebook, so you can follow along
+00:02:39.680 and actually just click the play button
+00:02:41.440 to see the code execute. And I'm going
+00:02:43.200 to explain uh what this does. All right,
+00:02:45.360 so the first thing we want to understand
+00:02:46.800 is how Koshi actually organizes all
+00:02:49.040 these markets. There's thousands and
+00:02:50.720 thousands of markets and you see they're
+00:02:52.560 divided into different categories like
+00:02:54.720 politics, sports and economics. So um
+00:02:57.680 they organize these into what's called
+00:02:59.840 series, events and markets. So a series
+00:03:03.040 is a template of a certain type of
+00:03:05.040 prediction that uh occurs repeatedly. So
+00:03:07.760 um think about something here like the
+00:03:09.120 Fed decision, the unemployment rate, GDB
+00:03:11.920 GDP growth uh and so forth. These happen
+00:03:14.800 like uh so GDP happens quarterly,
+00:03:17.360 unemployment might be a monthly or
+00:03:19.040 weekly thing. Uh the Fed decision
+00:03:21.040 happens periodically as well, right? And
+00:03:23.599 so um these these just continually
+00:03:25.760 appear. So that's just a series of
+00:03:28.000 events, right? And an event is just a
+00:03:30.080 very specific instance uh within a
+00:03:32.159 series. So um the series would be called
+00:03:34.319 US GDP growth but a particular event
+00:03:37.280 would be US GDP growth in Q4 2025, Q1
+00:03:40.879 2026, Q2 uh 2026 and so forth, Fed
+00:03:44.640 decision in January, Fed decision in
+00:03:46.400 March and so forth, right? And then an
+00:03:48.319 individual market under an event. So
+00:03:50.400 this is an event Fed decision in March.
+00:03:52.640 And then you see the markets are listed
+00:03:54.400 under here and these are the things you
+00:03:56.000 actually buy and sell. And so I could
+00:03:58.159 buy a yes that Fed maintains the rate at
+00:04:00.720 87 cents or a no at 14 cents. So I'm
+00:04:04.400 trading markets, but each one of these
+00:04:06.400 markets appear under an event, right?
+00:04:09.280 Which is a particular instance of a
+00:04:11.760 series. So the series is the Fed
+00:04:14.159 decisions like all the different Fed uh
+00:04:16.000 decision events. Fed decision March is a
+00:04:18.399 particular event and then all these
+00:04:20.160 markets like what's the actual yes no
+00:04:22.400 market I'm trading on? Cut 25 basis
+00:04:24.720 points, hike 25 basis points. uh Fed
+00:04:27.199 maintains uh rates and so forth. Now,
+00:04:29.199 why do I care about this structure and
+00:04:31.360 how it's organized? Well, that's how the
+00:04:32.800 API is organized. So, you're going to
+00:04:34.800 need to if you're going to discover
+00:04:36.080 these tickers and browse things and do
+00:04:37.840 your own data exploration and analysis,
+00:04:40.160 you're going to want to explore various
+00:04:41.759 series, different events under that and
+00:04:44.320 the markets that are below that and what
+00:04:46.400 actually happened with all these yes and
+00:04:47.919 no contracts. And um depending on who
+00:04:50.800 you're you are, you're going to focus on
+00:04:52.720 certain series or certain categories.
+00:04:55.040 So, some people like to focus on just
+00:04:56.960 climate. Someone in the comments
+00:04:58.240 mentioned they're interested in weather
+00:05:00.320 trading. There's some people that just
+00:05:02.080 love macro. There's certain people that
+00:05:04.160 love geo geopolitical events. And so,
+00:05:06.479 think about what you're good at or what
+00:05:07.919 you think you might be interested in.
+00:05:09.520 And then you could do a deep dive into
+00:05:11.120 that area and get really really familiar
+00:05:13.120 with it. So, uh I live in San Francisco.
+00:05:15.759 The Super Bowl this Super Bowl weekend.
+00:05:17.680 It's Friday right now when I'm recording
+00:05:19.120 this. And so since that's the exciting
+00:05:21.520 thing and it's u on the very front page
+00:05:24.160 of Koshi, I'm going to talk about Super
+00:05:26.320 Bowl uh prop bets for this particular
+00:05:28.800 video. Um so let's jump over to the
+00:05:31.039 notebook right here and let's go ahead
+00:05:33.039 and start talking about code. Now
+00:05:35.919 there's an official Kosi Python SDK that
+00:05:38.240 you can use. I personally actually don't
+00:05:39.919 like it. I actually ran into a number of
+00:05:41.759 bugs with it. So [snorts] I don't know.
+00:05:43.919 I don't know. I don't think I'm using it
+00:05:45.360 wrong. I just don't think it's very good
+00:05:46.800 at this point. So, uh, what I want to do
+00:05:48.880 is, uh, go to a lower level and use the
+00:05:51.520 Koshi API more directly. Just using
+00:05:53.840 regular endpoints and the raw Python
+00:05:55.759 request library. If you're unfamiliar,
+00:05:58.160 uh, Python requests is just a very
+00:05:59.840 common library for making a request to
+00:06:02.720 an endpoint or a URL. And so, you see
+00:06:05.039 the base URL here for all of the Koshi
+00:06:08.319 API is, uh, this endpoint right here.
+00:06:10.960 So, API.lections.cowi
+00:06:13.600 trade API v2. And so um one public
+00:06:16.319 endpoint is the series endpoint. So you
+00:06:18.720 see it's in my browser. So sleries here
+00:06:21.919 is going to return a pageionated list in
+00:06:24.720 JSON format of all the different series
+00:06:27.039 on Koshi. So you see uh there's some
+00:06:29.520 kind of NASA market NASA series right
+00:06:32.560 there. There's some kind of uh politics
+00:06:34.960 series right there. And you see
+00:06:37.039 settlement sources and so forth. So tons
+00:06:38.960 of data about all of the different
+00:06:41.280 series that are on Koshi. And you can
+00:06:42.800 page through this and get you could
+00:06:44.479 actually build a database of every
+00:06:45.840 single uh series on couchi. So that's
+00:06:47.600 the raw data. So what we're going to do
+00:06:49.120 first is you're going to run this uh
+00:06:51.840 cell right here. PIP install pandas and
+00:06:54.000 requests. So we need the pandas library
+00:06:56.720 and the request library. They might even
+00:06:58.960 be so common that they're built into
+00:07:00.560 Google Collab already, but I'm going to
+00:07:02.720 go ahead and install them anyway. Pandas
+00:07:04.960 and request. Request going to make uh
+00:07:06.880 programmatic requests to a URL. And then
+00:07:09.919 pandas is going to be our data
+00:07:11.680 exploration library that lets us get
+00:07:13.520 that data and load it into a table that
+00:07:15.199 we can sort and search filter and all
+00:07:17.599 that kind of stuff. And so I'll show you
+00:07:19.120 that in a moment. So the first thing I'm
+00:07:20.960 going to do is import these packages
+00:07:22.400 that I just installed request and
+00:07:24.000 pandas. I'm going to put that base URL
+00:07:26.639 that I put in my browser. And then I'm
+00:07:28.319 making one single function here. And
+00:07:30.560 this is a koshi get request. And what
+00:07:32.400 I'm doing here is using the Python
+00:07:34.400 request library to programmatically make
+00:07:36.720 a request to a particular endpoint like
+00:07:39.360 this one / there's also going to be a
+00:07:41.759 slashevents. There's going to be a slash
+00:07:43.280 markets and so forth. And so this is
+00:07:44.880 just one function and its only job is to
+00:07:47.280 request a particular endpoint. So let's
+00:07:50.800 use this function to actually um request
+00:07:54.000 all the different series our series
+00:07:55.440 endpoint. And so what I do here is call
+00:07:57.599 couchi get and I want uh the base URL
+00:08:00.639 which is this trade API v2 and then
+00:08:03.280 /eries. So what I'm saying right here is
+00:08:05.360 get me the series endpoint. So get me
+00:08:07.919 that data and then return that data into
+00:08:10.479 response here. And so I'm getting this
+00:08:12.160 JSON data structure the same one that I
+00:08:14.560 printed it in my browser here. I'm
+00:08:15.919 getting it into a variable here. And
+00:08:18.000 then I'm just going to uh print them in
+00:08:20.000 my notebook. And so here this colon 3
+00:08:22.479 means I'm printing the first three items
+00:08:24.639 in the series because I don't want to
+00:08:25.919 print every single series on couchi. And
+00:08:28.160 so that's the first three items in a
+00:08:29.599 list. And you see those economics, uh,
+00:08:32.159 politics, climate, weather, there's a
+00:08:33.919 bunch of series here that I'm exploring.
+00:08:35.839 And so what I could do is pageionate
+00:08:37.519 through, loop through, and show all the
+00:08:40.000 series. And I have that in a nice data
+00:08:41.599 structure. Now rather than getting every
+00:08:43.839 single series on couchy that includes
+00:08:45.519 every single category, I'm only
+00:08:47.360 interested in the prop bet series,
+00:08:49.440 right? And what I discovered is that um
+00:08:52.720 all of the NFL prop bets have NFL in the
+00:08:56.480 uh series ticker here. And so what I'm
+00:08:58.560 do here doing here is looping through in
+00:09:00.800 a list comprehension. I'm going to loop
+00:09:02.240 through all the series. So S fors in all
+00:09:03.920 series. And I'm saying is the string NFL
+00:09:07.120 inside of the title of the series. So
+00:09:09.040 this see the title of this series is who
+00:09:11.040 will who will wear the Victoria Secret
+00:09:13.440 fantasy bra? Big important event you
+00:09:16.160 know that we need to be concerned with
+00:09:17.760 here. Uh, and you see that has a its own
+00:09:20.640 ticker symbol KXVS fantasy bra. So maybe
+00:09:25.120 explore that market. Maybe you have an
+00:09:26.640 edge on Victoria Secret bras or
+00:09:29.040 something, right? And so what I'm going
+00:09:30.560 to do here is instead of focusing on
+00:09:32.480 bras, I want to say, oh, filter that one
+00:09:34.800 out. I just want the the series that
+00:09:37.279 have NFL in the ticker or the title. And
+00:09:40.000 that gives me this nice NFL series list,
+00:09:42.160 right? And so look at this. I have 252
+00:09:44.480 NFL related series. I have one for
+00:09:47.120 offensive player of the year, the number
+00:09:48.880 of wins New England has, worst football
+00:09:51.200 record, comeback play of the year, all
+00:09:52.880 kinds of stuff. And so I don't really
+00:09:54.399 care at this point about just the two
+00:09:56.240 touchdown prop bets as a series. I'm
+00:09:58.480 interested in a particular event. I'm
+00:10:00.080 interested in the Super Bowl. And so I
+00:10:01.920 could use the events endpoint. And all
+00:10:03.440 these endpoints are documented uh in the
+00:10:05.440 Kouchi API here. So if I go to API
+00:10:07.839 documentation, uh you can see uh REST
+00:10:10.480 here. So all the different endpoints.
+00:10:12.080 And so if you browse through the Koshi
+00:10:14.079 documentation, you'll see uh some
+00:10:15.680 documentation on the various endpoints.
+00:10:17.760 So you see orders, portfolio, search, uh
+00:10:20.959 markets, uh events, and so forth. I
+00:10:23.200 think they're missing series right here.
+00:10:24.880 And so for example, we have get events.
+00:10:26.880 So if I want all the events, I do
+00:10:28.160 slashevents. And then if I want to get
+00:10:30.000 all the details of one particular event,
+00:10:31.680 I do slashevents/event ticker. Now,
+00:10:34.047 [snorts] if you go to the uh Koshi
+00:10:36.240 website, for instance, you'll see um
+00:10:38.959 here's the event Seattle versus New
+00:10:40.480 England. If I click on that, you're
+00:10:42.000 going to notice there's an event ticker
+00:10:43.519 in there, kxsb-26.
+00:10:47.040 And so in my notebook here, you'll see I
+00:10:49.200 use the get one event details. Get Super
+00:10:51.600 Bowl event details. And if I run that, I
+00:10:54.079 do calcet events kxsb26.
+00:10:57.279 And I see that gets the event ticker
+00:10:59.200 there. Uh that the title of that event
+00:11:01.440 is Seattle versus New England, and the
+00:11:02.800 date is February 8th. Now, what I did
+00:11:04.800 next here is create another function
+00:11:06.240 called get events. And it accepts as
+00:11:08.079 input a series ticker. And so one series
+00:11:10.959 ticker might be uh the two touchdown
+00:11:13.200 series for instance, right? And what
+00:11:14.880 this would do is say get me all the
+00:11:16.640 events that have a two touchdown uh
+00:11:19.200 series ticker, right? And so this is
+00:11:20.640 going to be a lot of different games.
+00:11:22.160 And so if I run this, I'm going to do
+00:11:23.680 get events, get me all the two touchdown
+00:11:26.079 events, right? And you see it's going to
+00:11:27.680 show a whole big list of games like San
+00:11:30.000 Francisco at Seattle, two touchdown
+00:11:31.839 score. Rams at Chicago, two touchdown
+00:11:34.000 scores. And so there's over there's like
+00:11:36.240 a 100 events here with different uh two
+00:11:38.240 touchdown events. So, I don't care about
+00:11:40.720 every single game here, every single
+00:11:42.320 instance, every single event. I just
+00:11:43.839 want this one. And so, I have a function
+00:11:46.000 here that uh finds the Super Bowl event
+00:11:48.880 here. And so, I run this. I know uh the
+00:11:52.000 Super Bowl ticker. And I know that I'm
+00:11:54.240 looking for the two touchdown events,
+00:11:56.320 right? And so, now I'm down to Seattle
+00:11:58.560 at New England, a two or more touchdown
+00:12:01.440 scorer. If I go over to the Koshi
+00:12:03.440 website, and this is the page for the
+00:12:04.800 Super Bowl. If I scroll down, you're
+00:12:06.160 going to see the prop bets here. So
+00:12:07.839 there's touchdowns right there. There's
+00:12:10.000 uh rushing yards, receiving yards, and
+00:12:11.920 so forth. I'm going to go over to the
+00:12:13.680 two touchdown bets here. So you see
+00:12:15.360 Kenneth Walker, JSN, Raandre, Raandre
+00:12:18.399 Stevenson, and so forth. And so what I
+00:12:20.240 did here is get a list of the various
+00:12:22.800 series tickers for various prop bets
+00:12:24.480 that we retrieved up here, right? I got
+00:12:26.800 all those tickers. And then what I'm
+00:12:28.399 going to do is find the Super Bowl props
+00:12:30.160 for each of those uh series, right? And
+00:12:32.880 so when I run this, you're going to see
+00:12:34.240 I have a bunch of different uh Super
+00:12:35.920 Bowl prop markets. So there's passing
+00:12:37.680 touchdowns, receptions, passing yards,
+00:12:39.839 rushing yards, and then my two
+00:12:41.360 touchdowns here that I like. And I can
+00:12:43.519 load all this data into pandas. So I can
+00:12:45.920 build a list of all this data. And then
+00:12:48.240 I'm going to convert it to a pandas
+00:12:50.320 dataf frame. And then I can print out
+00:12:52.480 that data frame. And I get a nice table
+00:12:54.880 format. And so you can see the 247 Super
+00:12:57.920 Bowl player props. And I can sort and
+00:13:00.079 search them uh using Google Collab right
+00:13:02.399 here and expand that out and explore
+00:13:04.880 that data. And then what I did down here
+00:13:06.880 is filter this data frame. So since this
+00:13:09.040 had uh touchdowns and it also has like
+00:13:11.680 receiving yards, rushing yards, and
+00:13:13.360 things like that, I'm going to filter
+00:13:14.800 this down just to the two touchdown prop
+00:13:17.040 bets. And so what I can do is uh look at
+00:13:19.040 the prop type column. So here's prop
+00:13:21.360 type, and I'm going to filter down just
+00:13:22.959 to the two touchdown prop bets right
+00:13:25.040 there, and create a new data frame
+00:13:26.639 called the touchdown data frame. And I'm
+00:13:28.560 going to print that out here. And you're
+00:13:30.079 going to see the various two plus
+00:13:31.600 touchdown uh prop bets here. And I can
+00:13:34.160 sort this uh filter it down even more if
+00:13:36.880 I want to. And so if you look at the
+00:13:38.399 bottom here, I have the players who have
+00:13:40.560 the highest likelihood of scoring two
+00:13:42.160 touchdowns. Kenneth Walker, JSN, Raandre
+00:13:44.959 Stevenson. Now, one thing I found
+00:13:46.800 interesting is I could take this data
+00:13:48.320 frame and sort by volume. And I wanted
+00:13:50.720 to see what the highest volume of prop
+00:13:53.040 bet is on touchdowns. And the highest
+00:13:54.959 volume one is actually uh no touchdowns,
+00:13:57.760 right? And so there's people buying
+00:13:59.199 these lottery tickets for like one or
+00:14:01.360 two cents saying there's going to be no
+00:14:03.040 touchdowns in the Super Bowl, which will
+00:14:04.959 pay off huge if it actually happens. But
+00:14:07.279 how many times has that happened in
+00:14:08.880 history? I looked it up. How many times?
+00:14:11.519 No, I looked up the lowest scoring Super
+00:14:13.680 Bowl, and it turns out there's never
+00:14:15.360 been a Super Bowl uh with no touchdowns.
+00:14:17.839 The lowest scoring one was 13-3, and
+00:14:20.560 even that uh Super Bowl had a touchdown.
+00:14:22.800 So people are buying the ultimate long
+00:14:25.040 shot here, saying something that's never
+00:14:27.440 ever happened before. Uh it's going to
+00:14:29.680 this is going to be the time where
+00:14:30.720 there's no touchdown. So that's the most
+00:14:32.800 uh popular bet, which kind of uh proves
+00:14:35.519 our uh one of our previous videos that
+00:14:37.760 said uh people are addicted to long
+00:14:40.560 shots, however rational they may be. All
+00:14:43.040 right. So far, we've explored the public
+00:14:44.959 endpoints. You'll notice I didn't
+00:14:46.240 authenticate anything. I didn't enter in
+00:14:48.560 any API keys or secret keys or anything
+00:14:51.040 like that because all all we did was
+00:14:53.440 explore series events and markets and
+00:14:55.440 those are all listed on the website.
+00:14:56.959 That's all public information. But what
+00:14:59.279 we want to actually work towards is
+00:15:01.279 actually submitting orders
+00:15:02.480 programmatically. In order to submit an
+00:15:04.480 order, you need to be a person with an
+00:15:06.560 account that submits the order that has
+00:15:08.399 a cash balance and so forth. And so you
+00:15:10.480 can look at my account here, which is
+00:15:11.920 just a very small account. I started
+00:15:13.600 this with a h 100 bucks. I'm up to $495
+00:15:17.199 at the moment. Uh, some of it is tied up
+00:15:19.199 in positions and then I have $286 in
+00:15:22.079 cash to deploy. And so, let's talk about
+00:15:24.639 how I could use my account and my API
+00:15:27.360 key to programmatically submit an order
+00:15:29.839 for a prop bet on the Super Bowl just
+00:15:32.880 with Python code. And we're going to do
+00:15:34.720 this in a notebook. And so, [snorts] in
+00:15:37.120 order to identify my account, I need an
+00:15:39.839 API key. And so if I click this little
+00:15:41.920 top right thing and I go to account and
+00:15:43.680 security and scroll down, you'll see I
+00:15:45.680 have API keys right here. You might be
+00:15:47.920 tempted to copy my API key for this
+00:15:50.240 video. But what I'm going to do right
+00:15:52.079 after the video is delete it. All right.
+00:15:53.600 So what I'm going to do here is create a
+00:15:55.040 brand new API key from scratch so that
+00:15:57.279 you can see how to do it. Um, and I'm
+00:15:59.279 going to delete this key right
+00:16:00.320 afterwards. So even if you saw it on my
+00:16:02.000 screen, it's not going to exist anymore.
+00:16:04.079 Uh, so I'm going to give it a nickname.
+00:16:05.600 I'm say Super Bowl video. So this is a
+00:16:08.000 one-off thing. And I'm gonna create an
+00:16:09.920 API key right here. And look at that. I
+00:16:12.320 have an API key right here that I'm
+00:16:15.279 going to copy. And I also have a private
+00:16:17.920 key. So what I'm going to do in my
+00:16:19.440 notebook here, u first of all, I'm going
+00:16:22.079 to install uh the Python dependencies
+00:16:24.720 here. So same thing, uh requests, uh and
+00:16:27.440 then there's this cryptography package I
+00:16:29.360 need to actually uh sign the key. And
+00:16:31.759 there's some some magic here as far as
+00:16:34.000 actually signing these API requests. Um,
+00:16:36.320 I'm not going to dive too deep into into
+00:16:38.639 this bit because you only really need to
+00:16:40.320 do it once and this is just boilerplate
+00:16:42.880 code. So, um, there's just one function
+00:16:44.800 I have here where you can pass in your
+00:16:46.560 API key and then it'll take care of the
+00:16:49.199 magic to actually authenticate the
+00:16:51.040 endpoints. Um, so I have a Koshi client
+00:16:54.720 here and a KI o class right here. And so
+00:16:57.680 I'm not using the official Python SDK.
+00:17:00.079 All I'm doing is using requests like we
+00:17:02.000 did in the last video. Um and so um we
+00:17:05.119 have get requests here but the
+00:17:06.480 difference in this couchy client is we
+00:17:08.319 need to submit orders and so that
+00:17:09.919 happens with a post request and we're
+00:17:11.679 also going to cancel orders. So we need
+00:17:13.199 delete request. So um we're going to do
+00:17:15.359 the same thing but instead of doing get
+00:17:16.720 request depending on what type of thing
+00:17:18.240 we're doing whether we're like
+00:17:19.599 submitting orders or deleting an order
+00:17:21.679 or fetching the order book. Those are
+00:17:23.760 going to be either get request a post
+00:17:25.520 request or a delete request. And you see
+00:17:28.240 I have a bunch of uh wrapper functions
+00:17:30.320 here. So, I've wanted to get my balance
+00:17:32.720 and so that's a get request to portfolio
+00:17:34.960 balance. I have a get market details.
+00:17:37.520 So, that's a function that calls get
+00:17:39.840 um/markets and then a particular ticker.
+00:17:42.080 So, it'll get the details about a
+00:17:43.280 ticker. You'll see uh my place order
+00:17:45.520 function has a payload that gets
+00:17:47.520 submitted. And this does a post request
+00:17:49.760 to the orders endpoint. You see my uh
+00:17:52.640 cancel order has a delete uh request to
+00:17:55.600 portfolio/orders and a particular or
+00:17:57.679 order order ID that I want to cancel.
+00:17:59.360 And then I have a get request to fetch
+00:18:01.200 the list of orders in my account. You
+00:18:04.080 see here, I initialize my Koshi client
+00:18:06.480 and it accepts an API key. I just create
+00:18:09.039 an API key and I'm going to pass it
+00:18:10.799 directly um right in there. And so um
+00:18:14.799 usually um you would put this in an
+00:18:17.280 environment variable or what's called a
+00:18:19.200 Google Collab if you're in a Google
+00:18:21.440 Collab. And so I'll often have an API
+00:18:23.919 key in my Google Collab that I use in my
+00:18:26.880 experiments. Here, I'm just going to
+00:18:28.160 paste it right into the notebook cuz I'm
+00:18:30.160 going to delete this afterwards. Um, the
+00:18:32.160 other thing you need is this uh private
+00:18:34.160 key path here. So, this private key
+00:18:36.080 file. And you'll notice whenever I
+00:18:38.160 created this, it gave me an API key ID
+00:18:40.880 and a private key. And so, this is a
+00:18:43.200 long key here that I'm going to uh copy
+00:18:45.120 to my clipboard and I'm going to put it
+00:18:46.559 inside of a file. So, I'm going to do
+00:18:48.640 this in a command line editor. You could
+00:18:50.480 use Visual Studio Code or whatever text
+00:18:52.720 editor you use, but I'm going to do a
+00:18:54.720 command line and I'm going to make a
+00:18:56.000 file called kshi.pm
+00:18:58.240 here. And I'm going to paste this entire
+00:19:00.640 uh key right there, right in this file.
+00:19:03.840 And I'm going to save it. And what I'm
+00:19:05.760 going to do is upload this to Google
+00:19:07.600 Collab. Or if you're working locally,
+00:19:09.520 you can just have it local. And so I
+00:19:11.280 click that little file on the side and
+00:19:12.799 I'm going to do upload. And I'm going to
+00:19:14.400 get my cowshi.pm PM uh that I just
+00:19:18.000 created and upload that right there. And
+00:19:21.200 then what this code is going to do, I've
+00:19:23.440 installed the dependencies. And if I run
+00:19:25.280 this code right here, this going to
+00:19:27.120 create an instance of my couchi client.
+00:19:29.600 It's going to use the API key I just
+00:19:31.520 created and the path to this private key
+00:19:33.840 file that I have in Google Collab right
+00:19:36.160 here. And it's going to print
+00:19:37.520 authenticated and it's going to print my
+00:19:39.360 balance. So I'm I'm instantiating my
+00:19:41.360 client and I'm calling one of these
+00:19:43.039 methods that I have uh created here
+00:19:45.120 called get balance. So you see get
+00:19:46.559 balance and that just makes a request to
+00:19:49.200 the get endpoint for portfolio/balance.
+00:19:52.480 And so if I looked at uh couchy API for
+00:19:55.200 instance and I looked at their various
+00:19:57.600 uh rest endpoints, you're going to see
+00:19:59.760 one for balance. And all I'm doing is
+00:20:01.520 making a get request to
+00:20:03.120 /portfolio/balance.
+00:20:05.280 And I'm setting these special headers
+00:20:06.799 here. So you see um they're showing what
+00:20:08.960 the uh a curl request would look like
+00:20:11.120 that passes in the access key which that
+00:20:13.120 API key and the signature and timestamp
+00:20:15.760 and my KI client class and the KI o
+00:20:18.640 class that I have in the notebook takes
+00:20:21.120 care of signing this request and
+00:20:22.640 authenticating authenticating it uh
+00:20:24.640 properly so that when I call get balance
+00:20:26.720 it's actually getting the balance from
+00:20:28.000 my account and so if you look at my real
+00:20:30.240 uh account cache here 28673 is my cache
+00:20:33.280 I called get balance and I have
+00:20:34.799 authenticated balance 28673 3. Uh,
+00:20:37.520 perfect. So, now that I know that I can
+00:20:39.440 authenticate against my account and I
+00:20:41.280 called a uh, function there to get my
+00:20:43.840 real account balance, I want to focus on
+00:20:46.000 a particular market. Now, we already
+00:20:48.400 have our data exploration here that has
+00:20:50.400 many different uh, markets listed and
+00:20:52.720 various tickers. And so, I decided in
+00:20:55.120 this case, I'm going to focus on this
+00:20:56.400 Raandre Stevenson two plus touchdowns in
+00:20:59.200 the Super Bowl. And so, I'm getting that
+00:21:00.960 ticker right there. And if you're trying
+00:21:03.039 this out, you can get whichever one you
+00:21:04.640 want. And so I've pasted that in as the
+00:21:06.400 ticker to target. And then I've made a
+00:21:09.039 list of various prices that I want to
+00:21:10.880 submit at. And so if we find this um
+00:21:13.760 Raandre Stevenson bet here, you see this
+00:21:16.240 currently trading at 10 cents on the yes
+00:21:18.640 side and you see the order book here on
+00:21:20.960 the no side. So you see there's bids at
+00:21:22.720 90 and there's ask at 92 cents. So I'm
+00:21:25.919 going to submit these orders down here
+00:21:28.159 at a lower level, right? In case uh I
+00:21:30.720 can get a cheaper price. And you know,
+00:21:32.880 you could submit this before the game or
+00:21:34.480 during the game at particular moments of
+00:21:36.240 time if you think you'll you have a
+00:21:38.080 better chance. Or you might want to
+00:21:39.360 dynamically look the order book and
+00:21:41.280 determine a good level to submit these
+00:21:43.039 orders at. And so just to demonstrate
+00:21:44.880 this here, I'm going to submit these
+00:21:46.480 now. And they're not going to fill. I'm
+00:21:48.320 not spending any money cuz I'm going to
+00:21:49.520 submit them at the bid, but no one's
+00:21:51.600 actually selling them for 72 cents.75
+00:21:54.080 cents right now. They're asking uh 92
+00:21:56.559 cents for it up there. So I'm not going
+00:21:57.919 to get filled. And so what I want to do
+00:21:59.919 is submit these orders, these limit
+00:22:01.520 orders and have them resting there in
+00:22:03.360 the order book waiting to get filled.
+00:22:05.280 And that'll demonstrate that we can
+00:22:06.799 programmatically submit orders. And so
+00:22:09.200 I'll go back to my notebook here. I have
+00:22:11.440 my ticker that I'm interested in. And so
+00:22:13.280 that's a market ticker. So we trade on
+00:22:15.679 market. So we did all that work to find
+00:22:18.559 a particular event and then we found a
+00:22:21.520 series. So the two touchdown bets and we
+00:22:23.600 found this exact market and the market
+00:22:25.760 is what we trade. So, we're submitting a
+00:22:27.440 yes or no bid for a particular market.
+00:22:30.320 Raante Stevenson two touchdown plus prop
+00:22:34.159 bet right there. Right. So, we have a
+00:22:36.159 ticker for that that we located. Um, and
+00:22:38.720 so what I can do here is get the market
+00:22:40.799 state. I have that get market function
+00:22:42.640 in my class. And so, I can get the
+00:22:44.640 market details of a of a particular
+00:22:46.720 ticker. I set my ticker there. And so,
+00:22:49.200 what I do here is fetch the market. And
+00:22:51.360 I'm printing out the title of the
+00:22:53.039 market. Raandre Stevenson two plus
+00:22:54.880 touchdowns. um printing out the yes and
+00:22:57.520 no bid and ask and the volume just like
+00:22:59.440 that. And I do this just to verify, you
+00:23:01.440 know, am I in the right place? I don't
+00:23:02.880 want to submit a bunch of orders for a
+00:23:04.880 market I'm not interested in. And then
+00:23:06.559 next, all we got to do is actually place
+00:23:08.559 an order. So, we already have an
+00:23:10.320 authenticated client and we already have
+00:23:12.159 a function called place order um that we
+00:23:14.640 wrote above. And uh that order, what do
+00:23:17.360 you need to place an order on the
+00:23:19.760 market? We need a ticker. So, we have a
+00:23:22.159 particular ticker. Uh we need a a side.
+00:23:25.360 Are we buying the yes or no? We need to
+00:23:27.600 know the price we're submitting at. And
+00:23:29.280 so we're submitting them at uh 75 cents,
+00:23:32.559 72 cents, and 70 cents. And then we have
+00:23:34.880 a certain quantity. And so I'm saying 10
+00:23:37.760 contracts right here. I could make that
+00:23:39.600 100 or uh 57. So I'm going to submit 57
+00:23:43.520 and I'm going to submit them at these
+00:23:45.039 prices. And so what I'm doing is looping
+00:23:47.120 through all these different price levels
+00:23:48.640 that I have set in advance. And then for
+00:23:50.880 each of those price levels, I'm going to
+00:23:52.240 order 57 contracts. And I'm and I'm
+00:23:55.520 getting the response whenever I place
+00:23:57.280 those orders into a list so that I have
+00:23:59.200 an order ID in case I want to cancel
+00:24:01.120 those later. And so let's go ahead and
+00:24:03.679 do that. So I ran that and it says
+00:24:05.360 placing a stink bids. It said 10x. So um
+00:24:08.720 I may not have did I run this cell? Let
+00:24:10.880 me try one more time. So I'm going to
+00:24:12.960 run that. 57 no bids. So now I've placed
+00:24:16.320 three orders for uh 10 contracts at each
+00:24:18.720 of those levels. And I've also placed uh
+00:24:21.520 57 contracts at each of those levels as
+00:24:23.840 well. And you see I'm printing out the
+00:24:25.440 order ID in case I want to reference
+00:24:27.520 that order later. I want to see, you
+00:24:29.200 know, what's the status? Was that order
+00:24:31.120 filled? You know, can I might use that
+00:24:33.279 ID to cancel that order later. So, I'm
+00:24:35.840 going to go into my logged in account
+00:24:37.200 and look at what happened, right? And
+00:24:39.440 I'm going to go over to uh Raandre
+00:24:41.600 Stevenson down here. So, uh two plus
+00:24:44.320 touchdowns. Reandre Stevenson. You see
+00:24:46.559 that little clock? Um, that means that
+00:24:48.720 I've submitted the orders. And so you
+00:24:50.080 see 67 orders, 67 contracts here at 75
+00:24:53.279 cents, 67 at 72 cents, and 67 at.7. So
+00:24:57.600 I've successfully programmatically uh
+00:24:59.919 submitted orders right there. All right.
+00:25:01.760 So what I'm going to do now is actually
+00:25:03.039 check on the status of those orders
+00:25:04.640 programmatically. I looked at on the
+00:25:06.080 website, but what I want to do now is
+00:25:07.760 call client.get orders for a particular
+00:25:10.240 ticker. And so I'm going to see which
+00:25:11.840 orders are resting in the order book
+00:25:13.679 right now and get those list and print
+00:25:15.360 them out. And you see I have six orders
+00:25:17.440 with unique order ids. I have a bunch of
+00:25:19.760 57 contract orders and 10 contract
+00:25:22.080 orders right there. Those are [snorts]
+00:25:23.679 all out there. And then also I'm going
+00:25:25.600 to call get order book. So I have two
+00:25:27.279 more functions here. And these don't
+00:25:29.039 require authentication. I don't need the
+00:25:30.480 couchy client, but I want what I want to
+00:25:32.400 do is just display uh the order book.
+00:25:34.559 And I'm going to mark where there's
+00:25:36.080 various order walls. Okay. So I'm I see
+00:25:39.520 the no bids here. Um, oh, and the reason
+00:25:42.480 I wanted to do this is because I was
+00:25:44.320 noticing there was various times
+00:25:45.600 throughout the game I was submitting my
+00:25:47.520 own orders kind of low at different
+00:25:48.880 points in the game, but I noticed
+00:25:50.320 someone would come in right above me
+00:25:51.600 with like 10,000 contracts or 5,000
+00:25:53.679 contracts and so forth. And so this wall
+00:25:56.240 of orders came in above me that would
+00:25:58.240 prevent me from getting filled. And so
+00:26:00.000 what I wanted to do was periodically
+00:26:02.799 fetch the order book and then see if
+00:26:05.279 there's some large orders above me. And
+00:26:07.279 then I had this idea of just joining
+00:26:09.120 them like these are the whale orders.
+00:26:10.640 So, let me let me swim with them and
+00:26:12.640 move my order up and so that I can get
+00:26:14.720 filled with them. Otherwise, my orders
+00:26:16.559 were blocked from getting filled. So,
+00:26:18.159 this is how you fetch the order book um
+00:26:20.159 with just a rest endpoint. But what you
+00:26:22.240 may want to do, and I may make a video
+00:26:23.679 on this, is use websockets to
+00:26:26.080 dynamically like follow the order book
+00:26:27.840 in real time and have all that data
+00:26:29.600 pushed and you could like see it see it
+00:26:31.520 move in real time the same way as you
+00:26:33.520 can on the website. Um, so I'll talk
+00:26:36.080 more about that in a future video. Um,
+00:26:38.880 this has gone on kind of long. And then
+00:26:40.400 what I have here is a function just to
+00:26:41.760 cancel all my orders. And so I I just do
+00:26:44.480 cancel all orders. Gets all my orders by
+00:26:47.200 ID and then calls the delete endpoint to
+00:26:49.360 cancel all my orders. And if I go back
+00:26:51.440 to the calcium website here, you're
+00:26:53.679 going to see these orders are going to
+00:26:55.760 eventually uh disappear. And so now if I
+00:26:58.159 go to my profile here, I click resting,
+00:27:00.320 you see I have no resting orders
+00:27:01.679 anymore. And then yeah, you can see my
+00:27:03.679 order history here. You can see uh yeah,
+00:27:06.400 my most recent no bet was that Giannis
+00:27:08.960 was not going to get uh traded to the
+00:27:11.200 Golden State Warriors. He didn't get
+00:27:12.480 traded at all yet. So, um that paid out.
+00:27:15.679 And then you see I've been very much
+00:27:17.840 winning ever since I went to the no
+00:27:19.919 side. No Golden State, no JSN, no
+00:27:22.240 Raandre, no RJ Harvey, uh no Denver and
+00:27:25.520 so forth. And I have a I have a no Luca
+00:27:28.640 on the a no Luca winning MVP on the line
+00:27:30.960 right now. So, I'm a big naysayer at the
+00:27:33.760 moment. So, um yeah, I think that's it.
+00:27:36.640 I I think that's it for now. I didn't do
+00:27:38.159 any realtime data yet, but um we covered
+00:27:41.679 um a real example of me betting on a
+00:27:44.799 live game, submitting these low orders
+00:27:46.880 and showing that sometimes you can
+00:27:48.159 actually get these filled. We talked
+00:27:49.840 about how to understand the structure of
+00:27:52.159 Koshi and how everything's ordered uh
+00:27:54.480 organized into series, events, and
+00:27:57.200 markets. And we did a little data
+00:27:58.960 exploration to find Super Bowl prop
+00:28:00.960 bets. And then we honed in on one of
+00:28:03.520 those particular market tickers. We
+00:28:05.679 learned how to authenticate an API
+00:28:08.240 request, uh create an API key, private
+00:28:10.480 key, uh signed these requests, and then
+00:28:12.720 we explored a bunch of different API
+00:28:14.799 endpoints that actually um retrieved my
+00:28:17.279 order history, got my account balance,
+00:28:20.000 uh actually submitted orders
+00:28:21.200 programmatically, cancel them, and so on
+00:28:23.919 and so forth. So, um, that's a pretty
+00:28:25.679 good introduction to the Koshi API and
+00:28:27.679 some of the things you can do with it.
+00:28:28.880 And you can combine all these different
+00:28:30.240 building blocks into your own strategies
+00:28:32.720 and approach to the market, whether it's
+00:28:34.799 sports, whether it's geopolitics, uh,
+00:28:37.200 weather, or something else. Um, why do
+00:28:39.760 it programmatically? Well, um, if you
+00:28:41.679 have to submit a bunch of orders and
+00:28:42.880 cancel them all really quick, uh, like
+00:28:44.720 dozens and dozens or thousands of
+00:28:46.320 orders, then you don't want to be
+00:28:48.080 clicking buttons left and right. You're
+00:28:49.679 going to miss your trade. But if you can
+00:28:51.279 submit things quickly as you're
+00:28:52.960 subscribing to a real-time data feed and
+00:28:54.799 adapt to the market in real time, you
+00:28:57.600 might be able to find an edge on speed.
+00:29:00.559 Or you might just want to use this to
+00:29:02.480 explore data odds and probabilities as
+00:29:04.960 we did with the uh MCP video with
+00:29:07.919 Claude. So um thanks a lot for watching.
+00:29:10.159 See you in the next one. Bye.

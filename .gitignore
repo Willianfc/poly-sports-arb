@@ -1,0 +1,36 @@
+# Secrets — NUNCA commitar
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.xdb
+chave.txt
+certificado/
+credentials*
+service-account*.json
+*.exe
+
+# Dados gerados / outputs
+data/
+directional_arbitrage.json
+*.db
+*.sqlite
+logs/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node
+node_modules/
+dist/
+build/
+
+# IDEs & OS
+.idea/
+.vscode/
+.DS_Store
